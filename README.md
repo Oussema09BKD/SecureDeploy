@@ -13,10 +13,22 @@ java -jar target/securedeploy-0.0.1-SNAPSHOT.jar
 
 Visit http://localhost:8080. The application returns `Welcome to SecureDeploy!`.
 
+## Build and run with Docker
+
+Build the application JAR first, then build and start the container:
+
+```sh
+mvn --batch-mode clean package
+docker build -t securedeploy:local .
+docker run --rm -p 8080:8080 securedeploy:local
+```
+
+The container runs as an unprivileged user. GitHub Actions builds and tests the app, builds the image, and checks its HTTP response on pushes and pull requests to `main`.
+
 ## Roadmap
 
 - [x] Spring Boot text endpoint and automated test
-- [ ] Docker image and GitHub Actions
+- [x] Docker image and starter GitHub Actions pipeline
 - [ ] Gitleaks and Trivy security gates
 - [ ] SonarCloud quality gate
 - [ ] Prometheus and Grafana monitoring

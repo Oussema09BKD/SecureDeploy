@@ -1,0 +1,45 @@
+name: SecureDeploy CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-container:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build and test with Maven
+        run: mvn --batch-mode --no-transfer-progress clean verify
+
+      - name: Build Docker image
+        run: docker build --tag securedeploy:${{ github.sha }} .
+
+      - name: Smoke test Docker container
+        run: |
+          docker run --detach --name securedeploy-test --publish 8080:8080 securedeploy:${{ github.sha }}
+          for attempt in {1..20}; do
+            if curl --fail --silent http://localhost:8080/; then
+              docker rm --force securedeploy-test
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs securedeploy-test
+          docker rm --force securedeploy-test
+          exit 1
