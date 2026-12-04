@@ -23,13 +23,14 @@ docker build -t securedeploy:local .
 docker run --rm -p 8080:8080 securedeploy:local
 ```
 
-The container runs as an unprivileged user. GitHub Actions builds and tests the app, builds the image, and checks its HTTP response on pushes and pull requests to `main`.
+The container runs as an unprivileged user. GitHub Actions scans for secrets with Gitleaks, builds and tests the app, builds the image, and checks its HTTP response on pushes and pull requests to `main`.
 
 ## Roadmap
 
 - [x] Spring Boot text endpoint and automated test
 - [x] Docker image and starter GitHub Actions pipeline
-- [ ] Gitleaks and Trivy security gates
+- [x] Gitleaks secret scan
+- [ ] Trivy container vulnerability scan
 - [ ] SonarCloud quality gate
 - [ ] Prometheus and Grafana monitoring
 
