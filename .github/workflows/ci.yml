@@ -37,6 +37,24 @@ jobs:
       - name: Build Docker image
         run: docker build --tag securedeploy:${{ github.sha }} .
 
+      - name: Scan Docker image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: securedeploy:${{ github.sha }}
+          format: json
+          output: trivy-results.json
+          exit-code: '1'
+          severity: CRITICAL,HIGH
+          vuln-type: os,library
+
+      - name: Upload Trivy report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-scan-report
+          path: trivy-results.json
+          if-no-files-found: ignore
+
       - name: Smoke test Docker container
         run: |
           docker run --detach --name securedeploy-test --publish 8080:8080 securedeploy:${{ github.sha }}
